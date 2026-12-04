@@ -17,24 +17,43 @@ REPORT_CURRENCIES = ("USD", "EUR", "KES")
 
 
 def load_email_settings() -> dict[str, str]:
-    """Load SMTP settings from environment variables."""
+    """Load SMTP settings from Streamlit Secrets or environment variables."""
     import os
 
+    secrets: dict[str, str] = {}
+    try:
+        import streamlit as st
+
+        for name in ("SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "EMAIL_FROM", "EMAIL_TO"):
+            if name in st.secrets:
+                secrets[name] = str(st.secrets[name])
+    except Exception:
+        pass
+
+    def get_setting(name: str, default: str | None = None) -> str | None:
+        return secrets.get(name) or os.getenv(name) or default
+
     required = ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "EMAIL_TO")
-    missing = [name for name in required if not os.getenv(name)]
+    missing = [name for name in required if not get_setting(name)]
     if missing:
         raise RuntimeError(
             "Missing email settings: " + ", ".join(missing)
-            + ". Copy .env.example to .env and fill in the values."
+            + ". Configure Streamlit Secrets for hosted deployment or copy .env.example to .env locally."
         )
 
+    host = get_setting("SMTP_HOST")
+    user = get_setting("SMTP_USER")
+    password = get_setting("SMTP_PASSWORD")
+    to = get_setting("EMAIL_TO")
+    assert host and user and password and to
+
     return {
-        "host": os.environ["SMTP_HOST"],
-        "port": os.getenv("SMTP_PORT", "587"),
-        "user": os.environ["SMTP_USER"],
-        "password": os.environ["SMTP_PASSWORD"],
-        "from": os.getenv("EMAIL_FROM", os.environ["SMTP_USER"]),
-        "to": os.environ["EMAIL_TO"],
+        "host": host,
+        "port": get_setting("SMTP_PORT", "587") or "587",
+        "user": user,
+        "password": password,
+        "from": get_setting("EMAIL_FROM", user) or user,
+        "to": to,
     }
 
 
