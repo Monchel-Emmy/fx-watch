@@ -90,6 +90,35 @@ def create_chart(csv_path: Path, output_path: Path) -> Path:
     return output_path
 
 
+def build_comparison_html(comparison_csv: Path) -> str:
+    """Build a small HTML table showing the BNR and backup difference."""
+    if not comparison_csv.exists():
+        return "<p>Backup comparison is not available.</p>"
+
+    comparison = pd.read_csv(comparison_csv)
+    if comparison.empty:
+        return "<p>Backup comparison is not available.</p>"
+
+    rows = []
+    for _, row in comparison.iterrows():
+        rows.append(
+            "<tr>"
+            f"<td>{row['currency']}</td>"
+            f"<td>{float(row['bnr_average_rate']):,.2f}</td>"
+            f"<td>{float(row['backup_average_rate']):,.2f}</td>"
+            f"<td>{float(row['gap_percent']):+.2f}%</td>"
+            "</tr>"
+        )
+
+    return f"""
+    <h3>BNR and backup comparison</h3>
+    <table border="1" cellpadding="7" cellspacing="0" style="border-collapse:collapse">
+      <tr><th>Currency</th><th>BNR</th><th>Backup</th><th>Gap</th></tr>
+      {''.join(rows)}
+    </table>
+    """
+
+
 def build_rates_html(frame: pd.DataFrame) -> str:
     """Build an HTML table for the latest available rates."""
     latest_date = frame["date"].max()
@@ -132,7 +161,7 @@ def send_report(csv_path: Path, chart_path: Path | None = None) -> str:
         raise RuntimeError("There is no exchange-rate data to email")
 
     if chart_path is None:
-        chart_path = Path("outputs") / "fx_watch_30_days.png"
+        chart_path = Path("data") / "derived-data" / "fx_watch_30_days.png"
     create_chart(csv_path, chart_path)
 
     latest_date = pd.Timestamp(frame["date"].max()).strftime("%Y-%m-%d")
@@ -141,7 +170,10 @@ def send_report(csv_path: Path, chart_path: Path | None = None) -> str:
     message["From"] = settings["from"]
     message["To"] = settings["to"]
     message.set_content("Today's FX Watch report is available in the HTML section of this email.")
-    message.add_alternative(build_rates_html(frame), subtype="html")
+    report_html = build_rates_html(frame)
+    comparison_csv = Path("data") / "derived-data" / "bnr_backup_comparison.csv"
+    report_html += build_comparison_html(comparison_csv)
+    message.add_alternative(report_html, subtype="html")
     message.add_attachment(
         chart_path.read_bytes(),
         maintype="image",
@@ -157,7 +189,7 @@ def send_error_report(error: Exception) -> None:
     """Send an alert if collection or reporting fails."""
     settings = load_email_settings()
     message = EmailMessage()
-    message["Subject"] = "FX Watch collection alert"
+    message["Subject"] = "FX Watch collection a lert"
     message["From"] = settings["from"]
     message["To"] = settings["to"]
     message.set_content(

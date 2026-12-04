@@ -27,7 +27,6 @@ def load_history(csv_path: Path) -> pd.DataFrame:
         return pd.DataFrame(columns=COLUMNS)
     return frame
 
-
 def save_history(rows: list[dict], csv_path: Path) -> pd.DataFrame:
     """Merge incoming rows into history and remove duplicate date/currency pairs."""
     incoming = pd.DataFrame(rows)

@@ -7,7 +7,10 @@ FX Watch is a Python and Streamlit application for collecting, storing, and visu
 - Collects buying, average, and selling rates for USD, EUR, GBP, KES, UGX, TZS, ZAR, and CNY
 - Stores historical rates in CSV format
 - Calculates daily percentage changes
-- Displays latest rates and 30-day charts in a web dashboard
+- Compares BNR rates with the open.er-api.com backup source
+- Saves backup history and BNR-versus-backup gaps
+- Includes the comparison in daily email reports
+- Displays latest rates, comparison gaps, and 30-day charts in a web dashboard
 
 ## Setup
 
@@ -58,14 +61,23 @@ Add the line from `cron.example`, replacing the placeholder absolute paths. The 
 
 ## Project structure
 
+The project follows the World Bank data science template conventions:
+
 ```text
 fx-watch/
-├── app.py
-├── main.py
+├── app.py                  # Streamlit dashboard
+├── main.py                 # Main data collection and report runner
 ├── requirements.txt
 ├── data/
-├── outputs/
-└── src/
-    ├── bnr_scraper.py
-    └── data_storage.py
+│   ├── raw-data/           # BNR and backup API CSV files
+│   └── derived-data/       # Comparisons and generated charts
+├── docs/                   # Project documentation and slide deck
+├── notebooks/              # Optional analysis notebooks
+├── scripts/                # Scheduling scripts
+├── src/                    # Reusable Python modules
+│   ├── backup_source.py
+│   ├── bnr_scraper.py
+│   ├── data_storage.py
+│   └── email_reports.py
+└── tests/                  # Automated tests
 ```

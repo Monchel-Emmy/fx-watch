@@ -14,7 +14,7 @@ load_dotenv()
 st.set_page_config(page_title="FX Watch", page_icon="💱", layout="wide")
 
 ROOT = Path(__file__).resolve().parent
-CSV_PATH = ROOT / "data" / "exchange_rates.csv"
+CSV_PATH = ROOT / "data" / "raw-data" / "bnr_exchange_rates.csv"
 
 st.markdown("# 💱 FX Watch")
 st.caption("Rwandan Franc exchange-rate monitor · National Bank of Rwanda")
@@ -86,6 +86,14 @@ for index, currency in enumerate(selected[:4]):
             f"{value:,.2f}" if pd.notna(value) else "—",
             f"{change:+.2f}%" if pd.notna(change) else "No prior rate",
         )
+
+st.divider()
+
+comparison_path = ROOT / "data" / "derived-data" / "bnr_backup_comparison.csv"
+if comparison_path.exists():
+    comparison = pd.read_csv(comparison_path)
+    st.subheader("BNR and backup comparison")
+    st.dataframe(comparison, use_container_width=True, hide_index=True)
 
 st.divider()
 

@@ -35,7 +35,7 @@ def fetch_currency_history(
     timeout: int = 30,
 ) -> list[dict]:
     """Fetch daily history from BNR's JSON endpoint."""
-    url = f"{BASE_URL}/currency_his/"
+    url = f"{BASE_URL}/currency_his/"  
     params = {
         "currency_name": currency,
         "start_date": start_date.strftime("%Y-%m-%d"),
