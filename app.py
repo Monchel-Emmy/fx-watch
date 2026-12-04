@@ -4,8 +4,12 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from dotenv import load_dotenv
 
 from src.bnr_scraper import CURRENCIES
+from src.email_reports import send_report
+
+load_dotenv()
 
 st.set_page_config(page_title="FX Watch", page_icon="💱", layout="wide")
 
@@ -45,6 +49,15 @@ with st.sidebar:
         min_value=frame["date"].min().date(),
         max_value=latest_date.date(),
     )
+
+    st.divider()
+    st.subheader("Email report")
+    if st.button("Email Tester", type="primary", use_container_width=True):
+        try:
+            report_date = send_report(CSV_PATH)
+            st.success(f"Test report sent successfully for {report_date}.")
+        except Exception as exc:
+            st.error(f"Email test failed: {type(exc).__name__}: {exc}")
 
 if not selected:
     st.warning("Select at least one currency from the sidebar.")

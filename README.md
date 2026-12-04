@@ -31,6 +31,31 @@ streamlit run app.py
 
 Open `http://localhost:8501` in your browser.
 
+## Configure email reports
+
+1. Copy `.env.example` to `.env`.
+2. Use a Gmail App Password for `SMTP_PASSWORD`.
+3. Set `EMAIL_TO` to the finance officer's address.
+4. Open the dashboard and click **Email Tester** to send a test report.
+
+You can also test chart and email generation from the terminal:
+
+```bash
+python main.py --send-email
+```
+
+The email contains today's exchange-rate table and an attached 30-day PNG chart for USD, EUR, and KES.
+
+## Schedule weekday reports
+
+At 10:30 Kigali time on Monday-Friday:
+
+```bash
+crontab -e
+```
+
+Add the line from `cron.example`, replacing the placeholder absolute paths. The script automatically skips weekends. Make sure the virtual environment exists at `venv/`.
+
 ## Project structure
 
 ```text
