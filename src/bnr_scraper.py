@@ -7,7 +7,7 @@ from typing import Iterable
 
 import requests
 
-BASE_URL = "https://www.bnr.rw"
+BASE_URL = "https://www.bnr.rw/"
 CURRENCIES = {
     "USD": "US Dollar",
     "EUR": "Euro",
@@ -19,14 +19,12 @@ CURRENCIES = {
     "CNY": "Chinese Yuan",
 }
 
-
 def clean_number(value: object) -> float:
     """Convert values such as '1,350.25' or ' 1 350.25 ' to float."""
     if value is None:
         raise ValueError("Missing exchange-rate value")
     cleaned = str(value).strip().replace(" ", "").replace("\xa0", "").replace(",", "")
     return float(cleaned)
-
 
 def fetch_currency_history(
     currency: str,
